@@ -9,9 +9,12 @@ Months = ["January", "February", "March", "April", "May", "June", "July", "Augus
 
 data = glob.glob("data/raw/")
 totalRows = [];
+for path in data("data/raw/*.csv"):
+  
 
 
 
-df = pd.DataFrame(totalRows, columns = ["Date", "Volume"])
 
-df.to_csv(Output);
+dataframe = pd.DataFrame(totalRows, columns = ["Date", "Volume"])
+dataframe = df.sort_values("Date")
+dataframe.to_csv("okanagan_lake_bridge.csv")
