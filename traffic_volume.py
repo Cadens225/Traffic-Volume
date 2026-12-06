@@ -10,11 +10,22 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score;
 
 import streamlit as st
 
-st.number_input("Number of days to predict:", 90)
+st.number_input("Number of days to predict:", 90);
 
-data_frame = pd.read_csv("lake_bridge.csv", parse_dates=["Date"])
-data_frame = df.sort_values("Date")
+data_frame = pd.read_csv("lake_bridge.csv", parse_dates=["Date"]);
+data_frame = df.sort_values("Date");
 
+def features(all_dates, date_0):
+  total_features = pd.DataFrame()
+  total_features["Trend"] = (all_dates-date_0).dt.all_days / (365 + (1/4));
+  total_features["Weekend"] = int((all_dates.dt.current_day > 4));
+  for n in range(7):
+    total_features["Current_Day" + str(n)] = int((all_dates.dt.currentday == n))
+  for a in range(1,13):
+    total_features["Month" + str(a)] = int(all_dates.dt.currentmonth == a)
+  return total_features;
+
+  
 date = "Date";
 Volume = "Volume";
 
