@@ -1,4 +1,4 @@
-"""Evaluate a fixed-origin daily traffic forecast and forecast the next year."""
+"""Test daily traffic forecasts for the Okanagan Lake Bridge, then predict the days ahead."""
 
 import argparse
 from pathlib import Path
@@ -23,10 +23,9 @@ SEASONAL = "Seasonal52Week"
 
 
 def calendar_features(dates, origin):
-    """Use only inputs that are known on the day the forecast is issued."""
     years = np.asarray((dates - origin).days, dtype=float) / YEAR_DAYS
     features = {"YearsSinceStart": years}
-    # Monday is the reference weekday in a regression with an intercept.
+    # Monday is the reference. Each weekday coefficient measures the difference from Monday.
     for number, name in enumerate(WEEKDAYS[1:], 1):
         features[name] = (dates.dayofweek == number).astype(int)
     for harmonic in (1, 2):
@@ -37,14 +36,14 @@ def calendar_features(dates, origin):
 
 
 def baselines(train, dates):
-    """Construct two fixed-origin benchmarks using observations before the split."""
+    """Estimate each day's traffic from the weekday average and the 52-week lookup."""
     weekday_means = train.groupby(train.index.dayofweek).mean()
     weekday = weekday_means.reindex(dates.dayofweek).to_numpy()
-    # A 364-day offset preserves the weekday. Roll back another 52 weeks
-    # whenever the first reference would still be inside the holdout.
-    age = (dates - train.index[-1]).days.to_numpy()
-    weeks_back = (age + 363) // 364
-    references = dates - pd.to_timedelta(364 * weeks_back, unit="D")
+    # Go back 52 weeks so a Friday lines up with a Friday. If that Friday is still
+    # in the test period, go back another 52 weeks.
+    days_ahead = (dates - train.index[-1]).days.to_numpy()
+    periods_back = (days_ahead + 363) // 364
+    references = dates - pd.to_timedelta(364 * periods_back, unit="D")
     lookup = train.reindex(references).to_numpy()
     seasonal = np.where(np.isnan(lookup), weekday, lookup)
     return pd.DataFrame({WEEKDAY: weekday, SEASONAL: seasonal}, index=dates)
@@ -112,7 +111,7 @@ def run(merged_path, output_dir, forecast_days=365):
     predictions.to_csv(output_dir / "test_predictions.csv", float_format="%.6f")
     plot_predictions(predictions, output_dir / "test_predictions.png")
 
-    # Fit again only after scoring. This second fit produces the forward forecast.
+    # The test is over. We can now use those counts to forecast beyond the last report.
     model.fit(features, counts)
     future_dates = pd.date_range(counts.index[-1] + pd.Timedelta(days=1),
                                  periods=forecast_days, name="Date")
@@ -122,11 +121,13 @@ def run(merged_path, output_dir, forecast_days=365):
     print(f"Train: {train.index[0]:%Y-%m-%d} to {train.index[-1]:%Y-%m-%d} ({len(train)} days)")
     print(f"Test:  {test.index[0]:%Y-%m-%d} to {test.index[-1]:%Y-%m-%d} ({len(test)} days)")
     print(scores.round(3).to_string(index=False))
-    print(f"Forecast: {future_dates[0]:%Y-%m-%d} to {future_dates[-1]:%Y-%m-%d}")
+    print(f"Saved {forecast_days} daily predictions to {output_dir / 'forecast.csv'} "
+          f"({future_dates[0]:%Y-%m-%d} to {future_dates[-1]:%Y-%m-%d}).")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--forecast-days", default=365, type=int, help="Forward horizon in days")
+    parser.add_argument("--forecast-days", default=365, type=int,
+                        help="How many days to predict after the last traffic count (default: 365)")
     args = parser.parse_args()
     run(ROOT / "data/merged_data.csv", ROOT / "results", args.forecast_days)

@@ -1,4 +1,4 @@
-"""Combine TRADAS monthly hourly reports into validated daily bridge totals."""
+"""Build the daily traffic table from the bridge's monthly TRADAS reports."""
 
 import csv
 import re
@@ -14,7 +14,7 @@ COUNT = re.compile(r"(?:\d+|\d{1,3}(?:,\d{3})+)")
 
 
 def read_report(path):
-    """Read all Road pages, including continuations. Ignore direction and lane pages."""
+    """Return the report month and its daily counts. A partial day gets None."""
     period = None
     records = {}
     road = station_verified = hours_verified = False
@@ -25,12 +25,15 @@ def read_report(path):
                 continue
             first = cells[0]
             if any("Monthly Hourly Volume for" in cell for cell in cells):
+                # Road already covers both directions. Adding the lane pages would count cars twice.
                 road = first == "Road"
                 station_verified = hours_verified = False
                 if road:
                     month = datetime.strptime(cells[-1], "%B %Y").date().replace(day=1)
                     if period is not None and month != period:
-                        raise ValueError(f"{path.name}:{line} contains mixed reporting months")
+                        raise ValueError(
+                            f"{path.name}:{line} switches from {period:%B %Y} to {month:%B %Y}"
+                        )
                     period = month
                 continue
             if not road:
@@ -38,25 +41,27 @@ def read_report(path):
             if first == "Site names:":
                 station_verified = any(cell.startswith(STATION + " - ") for cell in cells)
                 if not station_verified:
-                    raise ValueError(f"{path.name}:{line} has an unexpected station")
+                    raise ValueError(f"{path.name}:{line} expected station {STATION}")
             elif first == "00:00":
                 hours_verified = cells == HOURS + ["Total"]
                 if not hours_verified:
-                    raise ValueError(f"{path.name}:{line} has an unexpected hourly layout")
+                    raise ValueError(f"{path.name}:{line} expected 00:00 through 23:00 followed by Total")
             elif re.fullmatch(r"\d{1,2}", first):
                 if not (station_verified and hours_verified):
-                    raise ValueError(f"{path.name}:{line} has an unverified data row")
+                    raise ValueError(f"{path.name}:{line} missing station or hour header before day {first}")
                 day = date(period.year, period.month, int(first))
-                # The export inserts blank spacer columns. A full row contains
-                # the day, 24 integer counts and the published daily total.
                 counts = cells[1:]
                 if not all(COUNT.fullmatch(cell) for cell in counts) or len(counts) > 25:
                     raise ValueError(f"{path.name}:{line} has an invalid count")
                 values = [int(cell.replace(",", "")) for cell in counts]
+                # Feb 15, 2022 has a printed total but only 17 hourly counts. We skip days like that.
                 total = None
                 if len(values) == 25:
-                    if sum(values[:24]) != values[-1]:
-                        raise ValueError(f"{path.name}:{line} hourly sum disagrees with Road total")
+                    hourly_sum = sum(values[:24])
+                    if hourly_sum != values[-1]:
+                        raise ValueError(
+                            f"{path.name}:{line} hours add up to {hourly_sum}, Road total is {values[-1]}"
+                        )
                     total = values[-1]
                 if day in records and records[day] != total:
                     raise ValueError(f"{path.name}:{line} conflicting totals for {day}")
@@ -99,7 +104,8 @@ def combine(raw_dir, merged_path, exclusions_path):
     exclusions_path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(accepted, columns=["Date", "Volume"]).to_csv(merged_path, index=False)
     pd.DataFrame(excluded, columns=["Date", "Reason"]).to_csv(exclusions_path, index=False)
-    print(f"{len(reports)} reports | {len(accepted)} daily totals | {len(excluded)} excluded dates")
+    print(f"Kept {len(accepted):,} days from {len(reports)} monthly reports.")
+    print(f"Skipped {len(excluded)} dates. See {exclusions_path.name} for the reasons.")
 
 
 if __name__ == "__main__":
