@@ -8,6 +8,13 @@ from sklearn.linear_model import LinearRegression;
 from sklearn.preprocessing import MinMaxScaler;
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score;
 
+import streamlit as st
+
+st.number_input("Number of days to predict:", 90)
+
+data_frame = pd.read_csv("lake_bridge.csv", parse_dates=["Date"])
+data_frame = df.sort_values("Date")
+
 date = "Date";
 Volume = "Volume";
 
