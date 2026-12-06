@@ -10,6 +10,8 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score;
 
 import streamlit as st
 
+raw_df = pd.read_csv("lake_bridge_combined.csv")
+
 st.number_input("Number of days to predict:", 90);
 
 data_frame = pd.read_csv("lake_bridge.csv", parse_dates=["Date"]);
@@ -25,11 +27,11 @@ def features(all_dates, date_0):
     total_features["Month" + str(a)] = int(all_dates.dt.currentmonth == a)
   return total_features;
 
+date_0 = df["Date"].min()
+feature = features(df["Date"], date_0)
   
 date = "Date";
 Volume = "Volume";
 
 percentTest = 0.2;
 daysToPredict = 365;
-
-raw_df = pd.read_csv("merged_data.csv")
