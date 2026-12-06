@@ -34,4 +34,5 @@ date = "Date";
 Volume = "Volume";
 
 percentTest = 0.2;
-daysToPredict = 365;
+daysToPredict = 365.25;
+
