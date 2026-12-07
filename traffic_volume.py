@@ -12,7 +12,9 @@ import streamlit as st
 
 raw_df = pd.read_csv("lake_bridge_combined.csv")
 
-st.number_input("Number of days to predict:", 90);
+st.title("Traffic Prediction for Okanagan Lake Bridge")
+
+number_of_days = st.number_input("Number of days to predict:", 90);
 
 data_frame = pd.read_csv("lake_bridge.csv", parse_dates=["Date"]);
 data_frame = df.sort_values("Date");
@@ -51,3 +53,11 @@ modal.fit(scaled_X_train, y_train)
 prediction_y_train = model.predict(scaled_X_train)
 prediction_y_test = model.predict(scaled_X_test)
 
+modal.fit(minmax_scaler.transform(feature), data_frame["Volume"])
+future_dates_all = pd.Series(pd.
+feature_future = features(future_dates_all, date_0)
+
+dataframe_number_of_days = pd.DataFrame({"Date": future_dates_all, "Predicted_Volume": feature_future})
+
+st.write("Traffic prediction for next " + str(number_of_days) + " days")
+st.dataframe(dataframe_number_of_days)
