@@ -22,7 +22,7 @@ pip install -r requirements.txt
 
 python data_combine.py
 
-python traffic_volume.py
+python -m streamlit run traffic_volume.py
 
 Outputs written to results/.
 
