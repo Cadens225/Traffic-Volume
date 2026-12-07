@@ -70,7 +70,7 @@ Test_R2 = r2_score(y_test, prediction_y_test)
 total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [Train_mean_squared_error, Test_mean_squared_error],
                               "Root_Mean_Squared_Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean_Absolute_Error": [Train_mean_absolute_error, Test_mean_absolute_error],
                               "R2 Score": [Train_R2, Test_R2]})
-st.dataframe(results.set_index("Data_Set"))
+st.dataframe(total_results.set_index("Data_Set"))
 
 ##
 
