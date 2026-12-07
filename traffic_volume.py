@@ -62,3 +62,5 @@ dataframe_number_of_days = pd.DataFrame({"Date": future_dates_all, "Predicted_Vo
 
 st.write("Traffic prediction for next " + str(number_of_days) + " days")
 st.dataframe(dataframe_number_of_days)
+
+dataframe_number_of_days.to_csv("predictions_for_future.csv")
