@@ -36,3 +36,18 @@ Volume = "Volume";
 percentTest = 0.2;
 daysToPredict = 365.25;
 
+
+X_train = feature.iloc[:split]
+X_test = feature.iloc[:split]
+y_train = df["Volume"].iloc[:split]
+y_test = df["Volume"].iloc[:split]
+
+minmax_scaler = MinMaxScaler();
+scaled_X_train = minmax_scaler.fit_transform(X_train)
+scaled_X_test = minmax_scaler.transform(X_test)
+
+modal = LinearRegression();
+modal.fit(scaled_X_train, y_train)
+prediction_y_train = model.predict(scaled_X_train)
+prediction_y_test = model.predict(scaled_X_test)
+
