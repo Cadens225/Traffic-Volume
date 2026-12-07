@@ -40,7 +40,7 @@ daysToPredict = 365.25;
 total_split = int(len(data_frame)*(1-percentTest))
 
 X_train = feature.iloc[:total_split]
-X_test = feature.iloc[:total_split]
+X_test = feature.iloc[total_split:]
 y_train = data_frame["Volume"].iloc[:total_split]
 y_test = data_frame["Volume"].iloc[total_split:]
 
