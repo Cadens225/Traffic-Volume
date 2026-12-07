@@ -8,7 +8,7 @@ import pandas as pd;
 from datetime import datetime
 
 Months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-data = glob.glob("data/raw/*.csv")
+data = glob.glob("data/*.csv")
 lake_bridge = False;
 
 totalRows = [];
