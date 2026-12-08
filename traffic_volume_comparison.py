@@ -17,7 +17,7 @@ raw_data_frame = pd.read_csv("lake_bridge_combined.csv")
 
 st.title("Traffic Prediction for Okanagan Lake Bridge")
 
-number_of_days = st.number_input("Number of days to predict:", 1,365,100);
+number_of_days = st.number_input("Number of days to predict:", 1,180,180);
 
 data_frame = pd.read_csv("lake_bridge_combined.csv", parse_dates=["Date"]);
 data_frame = data_frame.sort_values("Date");
@@ -110,6 +110,7 @@ time_series_split = TimeSeriesSplit(n_splits = 6)
 
 ridge_CV_model = RidgeCV(alphas = [0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000], cv=time_series_split)
 lasso_CV_model = LassoCV(alphas = [0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000], cv=time_series_split)
+no_covid_linear = LinearRegression()
 
 ridge_CV_model.fit(new_X_train, new_y_train)
 ridge_train_prediction = ridge_CV_model.predict(new_X_train)
@@ -118,6 +119,10 @@ ridge_test_prediction = ridge_CV_model.predict(new_X_test)
 lasso_CV_model.fit(new_X_train, new_y_train)
 lasso_train_prediction = lasso_CV_model.predict(new_X_train)
 lasso_test_prediction = lasso_CV_model.predict(new_X_test)
+
+no_covid_linear.fit(new_X_train, new_y_train)
+train_prediction_no_covid_linear = no_covid_linear.predict(new_X_train)
+test_prediction_no_covid_linear = no_covid_linear.predict(new_X_test)
 
 ##
 
@@ -141,6 +146,16 @@ lasso_CV_model_test_root_mean_squared_error = np.sqrt(lasso_CV_model_test_mean_s
 lasso_CV_model_test_mean_absolute_error = mean_absolute_error(y_test, lasso_test_prediction)
 lasso_CV_model_test_R2 = r2_score(y_test, lasso_test_prediction)
 
+no_covid_linear_train_mean_squared_error = mean_squared_error(new_y_train, train_prediction_no_covid_linear)
+no_covid_linear_train_root_mean_squared_error = np.sqrt(no_covid_linear_train_mean_squared_error)
+no_covid_linear_train_mean_absolute_error = mean_absolute_error(new_y_train, train_prediction_no_covid_linear)
+no_covid_linear_train_R2 = r2_score(new_y_train, train_prediction_no_covid_linear)
+
+no_covid_linear_test_mean_squared_error = mean_squared_error(y_test, test_prediction_no_covid_linear)
+no_covid_linear_test_root_mean_squared_error = np.sqrt(no_covid_linear_test_mean_squared_error)
+no_covid_linear_test_mean_absolute_error = mean_absolute_error(y_test, test_prediction_no_covid_linear)
+no_covid_linear_test_R2 = r2_score(y_test, test_prediction_no_covid_linear)
+
 ##
             
 linear_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared Error": [Train_mean_squared_error, Test_mean_squared_error],
@@ -159,15 +174,21 @@ lasso_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared
                               "Root Mean Squared Error": [lasso_CV_model_train_root_mean_squared_error, lasso_CV_model_test_root_mean_squared_error], "Mean Absolute Error": [lasso_CV_model_train_mean_absolute_error, lasso_CV_model_test_mean_absolute_error],
                               "R2 Score": [lasso_CV_model_train_R2, lasso_CV_model_test_R2]})
 
+no_covid_linear_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared Error": [no_covid_linear_train_mean_squared_error, no_covid_linear_test_mean_squared_error],
+                              "Root Mean Squared Error": [no_covid_linear_train_root_mean_squared_error, no_covid_linear_test_root_mean_squared_error], "Mean Absolute Error": [no_covid_linear_train_mean_absolute_error, no_covid_linear_test_mean_absolute_error],
+                              "R2 Score": [no_covid_linear_train_R2, no_covid_linear_test_R2]})
+
 st.write("Baseline Model:")
 st.dataframe(base_total_results.set_index("Data_Set"))
-st.write("Linear Regression Model:")
+st.write("Linear Regression Model (All Data):")
 st.dataframe(linear_total_results.set_index("Data_Set"))
 st.write("Ridge Model:")
 st.dataframe(ridge_total_results.set_index("Data_Set"))
 st.write("Lasso Model:")
 st.dataframe(lasso_total_results.set_index("Data_Set"))
-                   
+st.write("Linear Regression Model (No COVID):")
+st.dataframe(no_covid_linear_total_results.set_index("Data_Set"))
+
 total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "Ridge": ridge_total_results.set_index("Data_Set"), "Lasso": lasso_total_results.set_index("Data_Set")}, names=["Model"])
 total_results.to_csv("Comparison_of_Models.csv")
 
