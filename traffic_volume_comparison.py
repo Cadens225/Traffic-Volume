@@ -5,6 +5,9 @@ import pandas as pd;
 import matplotlib.pyplot as plt;
 
 from sklearn.linear_model import LinearRegression;
+from sklearn.linear_model import RidgeCV;
+from sklearn.linear_model import LassoCV;
+from sklearn.model_selection import TimeSeriesSplit;
 from sklearn.preprocessing import MinMaxScaler;
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score;
 
