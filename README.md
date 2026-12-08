@@ -14,7 +14,9 @@ Data is sourced from the TRADAS website, specifically the subpage for Okanagan L
 
 https://tradas.th.gov.bc.ca/tradas.asp?loc=P-25-1NS
 
-The data can be found in data/raw/, and the data is combined using data_combine.py, merging into data/merged_data.csv
+Disclaimer: There is a gap in the available data from 2019-04-01 to 2019-07-31, plus some individual days in certain places. These gaps likely did not significantly affect data as it is a small percentage of the total.
+
+The data can be found in data, and the data is combined using data_combine.py, merging into lake_bridge_combined.csv
 
 ## Method
 
@@ -26,8 +28,9 @@ pip install -r requirements.txt
 
 python data_combine.py
 
-python -m streamlit run traffic_volume.py
+python -m streamlit run traffic_volume_comparison.py
 
-Outputs written to predictions_for_future.csv
+Combined data written to lake_bridge_combined.csv
+Outputs written to predictions_for_future.csv and Comparison_of_Models.csv
 
 ## Key Findings
