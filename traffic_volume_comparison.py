@@ -132,7 +132,7 @@ ridge_CV_model_test_mean_absolute_error = mean_absolute_error(y_test, ridge_test
 ridge_CV_model_test_R2 = r2_score(y_test, ridge_test_prediction)
 
 lasso_CV_model_train_mean_squared_error = mean_squared_error(new_y_train, lasso_train_prediction)
-lasso_CV_model_train_root_mean_squared_error = np.sqrt(ridge_CV_model_train_mean_squared_error)
+lasso_CV_model_train_root_mean_squared_error = np.sqrt(lasso_CV_model_train_mean_squared_error)
 lasso_CV_model_train_mean_absolute_error = mean_absolute_error(new_y_train, lasso_train_prediction)
 lasso_CV_model_train_R2 = r2_score(new_y_train, lasso_train_prediction)
 
@@ -147,8 +147,8 @@ linear_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Square
                               "Root_Mean_Squared_Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean_Absolute_Error": [Train_mean_absolute_error, Test_mean_absolute_error],
                               "R2 Score": [Train_R2, Test_R2]})
 
-base_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [base_Train_mean_squared_error, Test_mean_squared_error],
-                              "Root_Mean_Squared_Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean_Absolute_Error": [base_Train_mean_absolute_error, base_Test_mean_absolute_error],
+base_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [base_Train_mean_squared_error, base_Test_mean_squared_error],
+                              "Root_Mean_Squared_Error": [base_Train_root_mean_squared_error, base_Test_root_mean_squared_error], "Mean_Absolute_Error": [base_Train_mean_absolute_error, base_Test_mean_absolute_error],
                               "R2 Score": [base_Train_R2, base_Test_R2]})
 
 ridge_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [ridge_CV_model_train_mean_squared_error, ridge_CV_model_test_mean_squared_error],
@@ -168,12 +168,12 @@ st.dataframe(ridge_total_results.set_index("Data_Set"))
 st.write("Lasso Model:")
 st.dataframe(lasso_total_results.set_index("Data_Set"))
                    
-total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "Ridge": ridge_total_results.set_index("Data_Set"), "Lasso": lasso_total_results.set_index("Data_Set")})
+total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "Ridge": ridge_total_results.set_index("Data_Set"), "Lasso": lasso_total_results.set_index("Data_Set")}, names=["Model"])
 total_results.to_csv("Comparison_of_Models.csv")
 
 ##
 
-figure, plot_area
+figure, plot_area = plt.subplots()
 plot_area.plot(data_frame["Date"].iloc[total_split:], y_test, label="Actual Traffic")
 plot_area.plot(data_frame["Date"].iloc[total_split:], prediction_y_test, label="Predicted Traffic")
 plot_area.set_xlabel("Dates")
