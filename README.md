@@ -28,6 +28,6 @@ python data_combine.py
 
 python -m streamlit run traffic_volume.py
 
-Outputs written to results/.
+Outputs written to predictions_for_future.csv
 
 ## Key Findings
