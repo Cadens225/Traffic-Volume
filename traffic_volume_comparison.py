@@ -17,7 +17,7 @@ raw_data_frame = pd.read_csv("lake_bridge_combined.csv")
 
 st.title("Traffic Prediction for Okanagan Lake Bridge")
 
-number_of_days = st.number_input("Number of days to predict:", 1,365);
+number_of_days = st.number_input("Number of days to predict:", 1,365,100);
 
 data_frame = pd.read_csv("lake_bridge_combined.csv", parse_dates=["Date"]);
 data_frame = data_frame.sort_values("Date");
