@@ -20,7 +20,7 @@ The data can be found in data, and the data is combined using data_combine.py, m
 
 ## Method
 
-
+The best model was chosen using the highest Test RMSE.
 
 ## Usage
 
