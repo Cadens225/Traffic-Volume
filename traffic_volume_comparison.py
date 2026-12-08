@@ -215,7 +215,7 @@ ridge_results.fit(scalar_final.fit_transform(feature[~covid_exclude]), data_fram
 
 future_dates_all = pd.Series(pd.date_range(data_frame["Date"].max() + pd.Timedelta(days  = 1), periods = int(number_of_days)))
 feature_future = features(future_dates_all, date_0)
-future_prediction = modal.predict(minmax_scaler.transform(feature_future))
+future_prediction = ridge_results.predict(scalar_final.transform(feature_future))
 
 dataframe_number_of_days = pd.DataFrame({"Date": future_dates_all, "Predicted_Volume": future_prediction})
 
@@ -227,12 +227,13 @@ dataframe_number_of_days["Upper_Bound"] = future_prediction + z*ridge_CV_model_t
 
 st.subheader("Future Traffic")
 figure2, future_area = plt.subplots()
-future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Predicted_Volume"])
-future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Lower_Bound"], linestyle="-")
-future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Upper_Bound"], linestyle="-")
+future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Predicted_Volume"], label="Ridge Future Traffic")
+future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Lower_Bound"], linestyle="--", label="Lower Overall Bound (95%)")
+future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Upper_Bound"], linestyle="--", label="Upper Overall Bound (95%)")
 future_area.set_xlabel("Dates")
-figure.autofmt_xdate()
+figure2.autofmt_xdate()
 future_area.set_ylabel("Predicted Vehicles Each Day")
+future_area.legend()
 st.pyplot(figure2);
 figure2.savefig("Future_Traffic.png")
 
