@@ -17,7 +17,7 @@ raw_data_frame = pd.read_csv("lake_bridge_combined.csv")
 
 st.title("Traffic Prediction for Okanagan Lake Bridge")
 
-number_of_days = st.number_input("Number of days to predict:", 1,90);
+number_of_days = st.number_input("Number of days to predict:", 1,365);
 
 data_frame = pd.read_csv("lake_bridge_combined.csv", parse_dates=["Date"]);
 data_frame = data_frame.sort_values("Date");
@@ -34,7 +34,7 @@ def features(all_dates, date_0):
 
 date_0 = data_frame["Date"].min()
 feature = features(data_frame["Date"], date_0)
-  
+
 date = "Date";
 Volume = "Volume";
 
@@ -58,8 +58,21 @@ prediction_y_test = modal.predict(scaled_X_test)
 
 ##
 
+covid_exclude = ((data_frame["Date"].between("2020-03-12", "2021-06-30").values
+date_of_split = data_frame["Date"].iloc[total_split]
+rows_for_test = (data_frame["Date"] >= date_of_split).values
+train_rows_all = ~rows_for_test
+overall_train_rows = ~rows_for_test & ~covid_exclude
+
+##
+              
+##
+
 st.write("Overall Model Performance:")
 
+overall_weekday = data_frame["Date"].dt.dayofweek
+mean_for_weekday = y_train.groupby(overall_weekday).mean()
+              
 Train_mean_squared_error = mean_squared_error(y_train, prediction_y_train)
 Train_root_mean_squared_error = np.sqrt(Train_mean_squared_error)
 Train_mean_absolute_error = mean_absolute_error(y_train, prediction_y_train)
@@ -70,10 +83,96 @@ Test_root_mean_squared_error = np.sqrt(Test_mean_squared_error)
 Test_mean_absolute_error = mean_absolute_error(y_test, prediction_y_test)
 Test_R2 = r2_score(y_test, prediction_y_test)
 
-total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [Train_mean_squared_error, Test_mean_squared_error],
-                              "Root_Mean_Squared_Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean_Absolute_Error": [Train_mean_absolute_error, Test_mean_absolute_error],
+##
+
+base_train_prediction = weekday.iloc[:total_split].map(mean_for_weekday)
+base_test_prediction = weekday.iloc[total_split:].map(mean_for_weekday)
+
+base_Train_mean_squared_error = mean_squared_error(y_train, base_train_prediction)
+base_Train_root_mean_squared_error = np.sqrt(base_Train_mean_squared_error)
+base_Train_mean_absolute_error = mean_absolute_error(y_train, base_train_prediction)
+base_Train_R2 = r2_score(y_train, base_train_prediction)
+
+base_Test_mean_squared_error = mean_squared_error(y_test, base_test_prediction)
+base_Test_root_mean_squared_error = np.sqrt(Test_mean_squared_error)
+base_Test_mean_absolute_error = mean_absolute_error(y_test, base_test_prediction)
+base_Test_R2 = r2_score(y_test, base_test_prediction)
+       
+##
+
+new_scalar = MinMaxScalar()
+new_X_train = new_scalar.fit_transform(feature[overall_train_rows]);
+new_X_test = new_scalar.fit_transform(feature[rows_for_test]);
+new_y_train = data_frame["Volume"][overall_train_rows];
+
+# 6 is a nice middleground
+time_series_split = TimeSeriesSplit(n_splits = 6) 
+
+ridge_CV_model = RidgeCV(alphas = 0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, cv=time_series_split)
+lasso_CV_model = LassoCV(alphas = 0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000, cv=time_series_split)
+
+ridge_CV_model.fit(new_X_train, new_y_train)
+ridge_train_prediction = ridge_CV_model.predict(new_X_train)
+ridge_test_prediction = ridge_CV_model.predict(new_X_test)
+
+lasso_CV_model.fit(new_X_train, new_y_train)
+lasso_train_prediction = ridge_CV_model.predict(new_X_train)
+lasso_test_prediction = ridge_CV_model.predict(new_X_test)
+
+##
+
+ridge_CV_model_train_mean_squared_error = mean_squared_error(new_y_train, ridge_train_prediction)
+ridge_CV_model_train_root_mean_squared_error = np.sqrt(ridge_CV_model_train_mean_squared_error)
+ridge_CV_model_train_mean_absolute_error = mean_squared_error(new_y_train, ridge_train_prediction)
+ridge_CV_model_train_R2 = r2_score(new_y_train, ridge_train_prediction)
+
+ridge_CV_model_test_mean_squared_error = mean_squared_error(y_test, ridge_test_prediction)
+ridge_CV_model_test_root_mean_squared_error = np.sqrt(ridge_CV_model_test_mean_squared_error)
+ridge_CV_model_test_mean_absolute_error = mean_squared_error(y_test, ridge_test_prediction)
+ridge_CV_model_test_R2 = r2_score(y_test, ridge_test_prediction)
+
+lasso_CV_model_train_mean_squared_error = mean_squared_error(new_y_train, ridge_train_prediction)
+lasso_CV_model_train_root_mean_squared_error = np.sqrt(ridge_CV_model_train_mean_squared_error)
+lasso_CV_model_train_mean_absolute_error = mean_squared_error(new_y_train, ridge_train_prediction)
+lasso_CV_model_train_R2 = r2_score(new_y_train, ridge_train_prediction)
+
+lasso_CV_model_test_mean_squared_error = mean_squared_error(y_test, lasso_test_prediction)
+lasso_CV_model_test_root_mean_squared_error = np.sqrt(lasso_CV_model_test_mean_squared_error)
+lasso_CV_model_test_mean_absolute_error = mean_squared_error(y_test, lasso_test_prediction)
+lasso_CV_model_test_R2 = r2_score(y_test, lasso_test_prediction)
+
+##
+            
+linear_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [Train_mean_squared_error, base_Test_mean_squared_error],
+                              "Root_Mean_Squared_Error": [base_Train_root_mean_squared_error, base_Test_root_mean_squared_error], "Mean_Absolute_Error": [Train_mean_absolute_error, Test_mean_absolute_error],
                               "R2 Score": [Train_R2, Test_R2]})
-st.dataframe(total_results.set_index("Data_Set"))
+
+base_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [base_Train_mean_squared_error, Test_mean_squared_error],
+                              "Root_Mean_Squared_Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean_Absolute_Error": [base_Train_mean_absolute_error, base_Test_mean_absolute_error],
+                              "R2 Score": [base_Train_R2, base_Test_R2]})
+
+ridge_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [ridge_CV_model_train_mean_squared_error, ridge_CV_model_test_mean_squared_error],
+                              "Root_Mean_Squared_Error": [ridge_CV_model_train_root_mean_squared_error, ridge_CV_model_test_root_mean_squared_error], "Mean_Absolute_Error": [ridge_CV_model_train_mean_absolute_error, ridge_CV_model_test_mean_absolute_error],
+                              "R2 Score": [ridge_CV_model_train_R2, ridge_CV_model_test_R2]})
+
+lasso_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [lasso_CV_model_train_mean_squared_error, lasso_CV_model_test_mean_squared_error],
+                              "Root_Mean_Squared_Error": [lasso_CV_model_train_root_mean_squared_error, lasso_CV_model_test_root_mean_squared_error], "Mean_Absolute_Error": [lasso_CV_model_train_mean_absolute_error, lasso_CV_model_test_mean_absolute_error],
+                              "R2 Score": [lasso_CV_model_train_R2, lasso_CV_model_test_R2]})
+
+total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "Ridge": ridge_results.set_index("Data_Set"), "Lasso": lasso_results.set_index("Data_Set")}
+total_results.to_csv("Comparison_of_Models.csv")
+
+##
+
+figure;
+plot_area = plt.subplots
+plot_area.plot(data_frame["Date"].iloc[total_split:], y_test)
+plot_area.plot(data_frame["Date"].iloc[total_split:], y_test)
+plot_area.set_xlabel("Dates")
+plot.area.set_ylabel("Total Vehicles Each Day")
+axis.legend();
+st.pyplot(figure);
+figure.savefig("Comparison_Between_Test_Predictions.png"
 
 ##
 
@@ -85,6 +184,6 @@ future_prediction = modal.predict(minmax_scaler.transform(feature_future))
 dataframe_number_of_days = pd.DataFrame({"Date": future_dates_all, "Predicted_Volume": future_prediction})
 
 st.write("Traffic prediction for next " + str(number_of_days) + " days")
-st.dataframe(dataframe_number_of_days)
+st.dataframe(dataframe_number_of_days);
 
 dataframe_number_of_days.to_csv("predictions_for_future.csv")
