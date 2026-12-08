@@ -159,6 +159,15 @@ lasso_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared
                               "Root_Mean_Squared_Error": [lasso_CV_model_train_root_mean_squared_error, lasso_CV_model_test_root_mean_squared_error], "Mean_Absolute_Error": [lasso_CV_model_train_mean_absolute_error, lasso_CV_model_test_mean_absolute_error],
                               "R2 Score": [lasso_CV_model_train_R2, lasso_CV_model_test_R2]})
 
+st.write("Baseline Model:")
+st.dataframe(base_total_results.set_index("Data_Set")
+st.write("Linear Regression Model:")
+st.dataframe(linear_total_results.set_index("Data_Set")
+st.write("Ridge Model:")
+st.dataframe(ridge_total_results.set_index("Data_Set")
+st.write("Lasso Model:")
+st.dataframe(lasso_total_results.set_index("Data_Set")
+                   
 total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "Ridge": ridge_results.set_index("Data_Set"), "Lasso": lasso_results.set_index("Data_Set")}
 total_results.to_csv("Comparison_of_Models.csv")
 
