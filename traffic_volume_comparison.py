@@ -194,7 +194,7 @@ total_results.to_csv("Comparison_of_Models.csv")
 
 ##
 
-st.write("Ridge Alpha = " + str(ridge_CV_model.alpha_))
+st.write("Ridge Alpha (Evaluation Model) = " + str(ridge_CV_model.alpha_))
 
 st.subheader("Lowest overall Test RMSE (Ridge):")
 figure, plot_area = plt.subplots()
@@ -237,11 +237,11 @@ future_area.legend()
 st.pyplot(figure2);
 figure2.savefig("Future_Traffic.png")
 
-st.write("Traffic prediction for next " + str(number_of_days) + " days for Ridge")
+st.subheader("Traffic prediction for next " + str(number_of_days) + " days for Ridge")
 st.dataframe(dataframe_number_of_days);
 
 dataframe_number_of_days.to_csv("predictions_for_future.csv")
 
 all_coefficients = pd.DataFrame({"Feature": feature.columns, "Ridge": ridge_CV_model.coef_, "Lasso": lasso_CV_model.coef_}).set_index("Feature")
-st.write("All Model Coefficients:")
+st.subheader("All Model Coefficients:")
 st.dataframe(all_coefficients)
