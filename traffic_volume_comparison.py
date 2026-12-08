@@ -194,9 +194,10 @@ total_results.to_csv("Comparison_of_Models.csv")
 
 ##
 
+st.title("Lowest overall Test RMSE (Ridge):")
 figure, plot_area = plt.subplots()
 plot_area.plot(data_frame["Date"].iloc[total_split:], y_test, label="Actual Traffic")
-plot_area.plot(data_frame["Date"].iloc[total_split:], prediction_y_test, label="Predicted Traffic")
+plot_area.plot(data_frame["Date"].iloc[total_split:], ridge_test_prediction, label="Ridge Predicted Traffic")
 plot_area.set_xlabel("Dates")
 plot_area.set_ylabel("Total Vehicles Each Day")
 plot_area.legend();
