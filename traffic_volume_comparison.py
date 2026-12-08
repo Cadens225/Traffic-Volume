@@ -143,20 +143,20 @@ lasso_CV_model_test_R2 = r2_score(y_test, lasso_test_prediction)
 
 ##
             
-linear_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [Train_mean_squared_error, Test_mean_squared_error],
-                              "Root_Mean_Squared_Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean_Absolute_Error": [Train_mean_absolute_error, Test_mean_absolute_error],
+linear_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared Error": [Train_mean_squared_error, Test_mean_squared_error],
+                              "Root Mean Squared Error": [Train_root_mean_squared_error, Test_root_mean_squared_error], "Mean Absolute Error": [Train_mean_absolute_error, Test_mean_absolute_error],
                               "R2 Score": [Train_R2, Test_R2]})
 
-base_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [base_Train_mean_squared_error, base_Test_mean_squared_error],
-                              "Root_Mean_Squared_Error": [base_Train_root_mean_squared_error, base_Test_root_mean_squared_error], "Mean_Absolute_Error": [base_Train_mean_absolute_error, base_Test_mean_absolute_error],
+base_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared Error": [base_Train_mean_squared_error, base_Test_mean_squared_error],
+                              "Root Mean Squared Error": [base_Train_root_mean_squared_error, base_Test_root_mean_squared_error], "Mean Absolute Error": [base_Train_mean_absolute_error, base_Test_mean_absolute_error],
                               "R2 Score": [base_Train_R2, base_Test_R2]})
 
-ridge_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [ridge_CV_model_train_mean_squared_error, ridge_CV_model_test_mean_squared_error],
-                              "Root_Mean_Squared_Error": [ridge_CV_model_train_root_mean_squared_error, ridge_CV_model_test_root_mean_squared_error], "Mean_Absolute_Error": [ridge_CV_model_train_mean_absolute_error, ridge_CV_model_test_mean_absolute_error],
+ridge_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared Error": [ridge_CV_model_train_mean_squared_error, ridge_CV_model_test_mean_squared_error],
+                              "Root Mean Squared Error": [ridge_CV_model_train_root_mean_squared_error, ridge_CV_model_test_root_mean_squared_error], "Mean Absolute Error": [ridge_CV_model_train_mean_absolute_error, ridge_CV_model_test_mean_absolute_error],
                               "R2 Score": [ridge_CV_model_train_R2, ridge_CV_model_test_R2]})
 
-lasso_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean_Squared_Error": [lasso_CV_model_train_mean_squared_error, lasso_CV_model_test_mean_squared_error],
-                              "Root_Mean_Squared_Error": [lasso_CV_model_train_root_mean_squared_error, lasso_CV_model_test_root_mean_squared_error], "Mean_Absolute_Error": [lasso_CV_model_train_mean_absolute_error, lasso_CV_model_test_mean_absolute_error],
+lasso_total_results = pd.DataFrame({"Data_Set": ["Train", "Test"], "Mean Squared Error": [lasso_CV_model_train_mean_squared_error, lasso_CV_model_test_mean_squared_error],
+                              "Root Mean Squared Error": [lasso_CV_model_train_root_mean_squared_error, lasso_CV_model_test_root_mean_squared_error], "Mean Absolute Error": [lasso_CV_model_train_mean_absolute_error, lasso_CV_model_test_mean_absolute_error],
                               "R2 Score": [lasso_CV_model_train_R2, lasso_CV_model_test_R2]})
 
 st.write("Baseline Model:")
