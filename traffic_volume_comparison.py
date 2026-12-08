@@ -189,16 +189,19 @@ st.dataframe(lasso_total_results.set_index("Data_Set"))
 st.write("Linear Regression Model (No COVID):")
 st.dataframe(no_covid_linear_total_results.set_index("Data_Set"))
 
-total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "Ridge": ridge_total_results.set_index("Data_Set"), "Lasso": lasso_total_results.set_index("Data_Set")}, names=["Model"])
+total_results = pd.concat({"Base": base_total_results.set_index("Data_Set"), "LinearRegression": linear_total_results.set_index("Data_Set"), "LinearRegression_No_Covid": no_covid_linear_total_results.set_index("Data_Set"), "Ridge": ridge_total_results.set_index("Data_Set"), "Lasso": lasso_total_results.set_index("Data_Set")}, names=["Model"])
 total_results.to_csv("Comparison_of_Models.csv")
 
 ##
 
-st.title("Lowest overall Test RMSE (Ridge):")
-figure, plot_area = plt.subplots()
+st.write("Ridge Alpha = " + str(ridge_CV_model.alpha_))
+
+st.subheader("Lowest overall Test RMSE (Ridge):")
+figure, plot_area = plt.plot()
 plot_area.plot(data_frame["Date"].iloc[total_split:], y_test, label="Actual Traffic")
 plot_area.plot(data_frame["Date"].iloc[total_split:], ridge_test_prediction, label="Ridge Predicted Traffic")
 plot_area.set_xlabel("Dates")
+figure.autofmt_xdate()
 plot_area.set_ylabel("Total Vehicles Each Day")
 plot_area.legend();
 st.pyplot(figure);
@@ -206,14 +209,38 @@ figure.savefig("Comparison_Between_Test_Predictions.png")
 
 ##
 
-modal.fit(minmax_scaler.transform(feature), data_frame["Volume"])
+scalar_final = MinMaxScaler()
+ridge_results = RidgeCV(alphas = [0.0001, 0.001, 0.01, 0.1, 1, 10, 100, 1000, 10000], cv=time_series_split)
+ridge_results.fit(scalar_final.fit_transform(feature[~covid_exclude]), data_frame["Volume"][~covid_exclude])
+
 future_dates_all = pd.Series(pd.date_range(data_frame["Date"].max() + pd.Timedelta(days  = 1), periods = int(number_of_days)))
 feature_future = features(future_dates_all, date_0)
 future_prediction = modal.predict(minmax_scaler.transform(feature_future))
 
 dataframe_number_of_days = pd.DataFrame({"Date": future_dates_all, "Predicted_Volume": future_prediction})
 
-st.write("Traffic prediction for next " + str(number_of_days) + " days")
+# 95% range
+z = 1.96
+
+dataframe_number_of_days["Lower_Bound"] = future_prediction - z*ridge_CV_model_test_root_mean_squared_error
+dataframe_number_of_days["Upper_Bound"] = future_prediction + z*ridge_CV_model_test_root_mean_squared_error
+
+st.subheader("Future Traffic")
+figure2, future_area = plt.subplots()
+future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Predicted_Volume"])
+future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Lower_Bound"], linestyle="-")
+future_area.plot(dataframe_number_of_days["Date"], dataframe_number_of_days["Upper_Bound"], linestyle="-")
+future_area.set_xlabel("Dates")
+figure.autofmt_xdate()
+future_area.set_ylabel("Predicted Vehicles Each Day")
+st.pyplot(figure2);
+figure2.savefig("Future_Traffic.png")
+
+st.write("Traffic prediction for next " + str(number_of_days) + " days for Ridge")
 st.dataframe(dataframe_number_of_days);
 
 dataframe_number_of_days.to_csv("predictions_for_future.csv")
+
+all_coefficients = pd.DataFrame({"Feature": feature.columns, "Ridge": ridge_CV_model.coef_, "Lasso": lasso_CV_model.coef_}).set_index("Feature")
+st.write("All Model Coefficients:")
+st.dataframe(all_coefficients)
