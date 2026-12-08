@@ -197,7 +197,7 @@ total_results.to_csv("Comparison_of_Models.csv")
 st.write("Ridge Alpha = " + str(ridge_CV_model.alpha_))
 
 st.subheader("Lowest overall Test RMSE (Ridge):")
-figure, plot_area = plt.plot()
+figure, plot_area = plt.subplots()
 plot_area.plot(data_frame["Date"].iloc[total_split:], y_test, label="Actual Traffic")
 plot_area.plot(data_frame["Date"].iloc[total_split:], ridge_test_prediction, label="Ridge Predicted Traffic")
 plot_area.set_xlabel("Dates")
