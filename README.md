@@ -25,7 +25,7 @@ https://tradas.th.gov.bc.ca/tradas.asp?loc=P-25-1NS
 
 The data stretches from the first day of 2019 to the end of September 2026.
 
-Disclaimer: There is a gap in the available data from 2019-04-01 to 2019-07-31, plus some individual days in certain places. These gaps likely did not significantly affect data as it is a small percentage of the total. Additionally, the data range covers COVID date ranges.
+Disclaimer: There is a gap in the available data from 2019-04-01 to 2019-07-31, plus some individual days in certain places. These gaps likely did not significantly affect data as it is a small percentage of the total, being 186 days total, about 7%. Additionally, the data range covers COVID date ranges.
 
 The data can be found in data, and the data is combined using data_combine.py, merging into lake_bridge_combined.csv. The data is 89 monthly reports with a csv for each month, showing tables of hourly traffic volume. The data used is the Road table and daily total column.
 
@@ -35,7 +35,7 @@ All of the features, including Trend, Weekend, Current_Day0 to Current_Day6 and 
 
 A few models were made, including baseline using all training data, linear regression using all training data, linear regression excluding COVID days, Ridge excluding COVID days and Lasso excluding COVID days.
 
-TimeSeriesSplit was used for Ridge and Lasso, with regularization strength chosen by multiples of 10 with 6 folds, which ensured validation happened after training. The final alpha value chosen was 10 for both. I realized after Lasso and Ridge won by a landslide that the COVID data being excluded was making a big difference, so I added linear regression excluding COVID days to make a fair comparison.
+TimeSeriesSplit was used for Ridge and Lasso, with regularization strength chosen by powers of 10 from 0.0001 to 10000 with 6 folds, which ensured validation happened after training. The final alpha value chosen was 10 for both. I realized after Lasso and Ridge won by a landslide that the COVID data being excluded was making a big difference, so I added linear regression excluding COVID days to make a fair comparison.
 
 The models are evaluated using MSE, RMSE, MAE and R^2. Test RMSE is the main metric used to choose the best model.
 
@@ -54,6 +54,7 @@ Streamlit will open in whatever browser is being used, where you can change the 
 
 Combined data written to lake_bridge_combined.csv
 Outputs written to predictions_for_future.csv and Comparison_of_Models.csv
+Additionally, Comparison_Between_Test_Predictions.png and Future_Traffic.png are saved, as plots of results.
 
 ## Key Findings and Limitations
 
@@ -65,10 +66,15 @@ Outputs written to predictions_for_future.csv and Comparison_of_Models.csv
 |Lasso|18372495.891|4286.31|3048.58|0.7361|
 |Linear Regression (Exclude COVID)|18276809.55|4275.138|3003.93|0.7375|
 
+The dashed lines show a 95% range, using the equation of prediction +- 1.96 x ridge test RMSE.
+
+![Actual Traffic Compared to Ridge Prediction](Comparison_Between_Test_Predictions.png)
+![Ridge Predictions](Future_Traffic.png)
+
 The code found that Ridge had the lowest test RMSE and highest R^2 score, so it was used as the prediction method.
 
-Excluding COVID seems to have resulted in the highest improvement, with the test RMSE being lowered by multiple hundred, with regularization using Ridge only improving by less than one hundred, with Lasso versus Ridge being a tiny difference. Therefore, either model can be used and almost no difference will be seen in the results. Additionally, if going purely off of test MAE, linear regression with all data actually had the best result. This is likely due to the fact that it did well, but had large errors on single values that were penalized more by RMSE.
+Excluding COVID seems to have resulted in the highest improvement, with the test RMSE being lowered by about 4%, with regularization using Ridge only improving by about 1%, with Lasso versus Ridge being a tiny difference. Therefore, either model can be used and almost no difference will be seen in the results. Additionally, if going purely off of test MAE, linear regression with all data actually had the best result. This is likely due to the fact that it did well, but had large errors on single values that were penalized more by RMSE.
 
-In terms of data patterns, weekends had much lower vehicle density than weekdays, which makes sense as school and work account for a high amount of traffic. The largest error in the model is on December 25 and January 1st, which are missed by the calendar prediction. This is due to the significance of those days being Christmas Day and New Year's, which is not accounted for in the data.
+In terms of data patterns, weekends had much lower vehicle density than weekdays, which makes sense as school and work likely account for a high amount of traffic. The largest error in the model is on December 25 and January 1st, which are missed by the calendar prediction. This is due to the significance of those days being Christmas Day and New Year's, which is not accounted for in the data. Large sources of error can also be found in other major holidays, which makes this the single biggest improvement that could be made.
 
 This code does not include holidays or weather, which is probably the biggest limitation of the code. Future work could be done to include these. Additionally, steps are taken going through an entire month at a time, causing a jump in the data where regular traffic does not have this. The split of 80-20 is also used for all results, and attempting different train and test splits could result in different outcomes. The baseline also includes COVID data, which causes it to weaker than the baseline without COVID data. Finally, there are missing days in the dataset.
