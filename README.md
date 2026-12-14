@@ -4,11 +4,10 @@ This program predicts daily traffic volume for Highway 97 in Kelowna, BC, known 
 
 Code by:
 Caden Sato
+
 Course: ENGR 418, Applied Machine Learning For Engineers
-Team 26
-Caden Sato
-Hechen Qin
-Jingze Sun
+
+Team 26: Caden Sato, Hechen Qin, Jingze Sun
 
 ## Objective
 
