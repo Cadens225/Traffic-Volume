@@ -31,7 +31,13 @@ The data can be found in data, and the data is combined using data_combine.py, m
 
 ## Method
 
-The best model was chosen using the highest Test RMSE.
+All of the features, including Trend, Weekend, Current_Day0 to Current_Day6 and Month1 to Month12 all are scaled to between 0 and 1 using MinMaxScaler. The data is then sorted in order of date, with the first 80% being used for training and the last 20% being used for testing. This means the testing always happens on days later than training.
+
+A few models were made, including baseline using all training data, linear regression using all training data, linear regression excluding COVID days, Ridge excluding COVID days and Lasso excluding COVID days.
+
+TimeSeriesSplit was used for Ridge and Lasso, with regularization strength chosen by multiples of 10 with 6 folds, which ensured validation happened after training. The final alpha value chosen was 10 for both. I realized after Lasso and Ridge won by a landslide that the COVID data being excluded was making a big difference, so I added linear regression excluding COVID days to make a fair comparison.
+
+The models are evaluated using MSE, RMSE, MAE and R^2. Test RMSE is the main metric used to choose the best model.
 
 ## Usage
 
@@ -49,6 +55,10 @@ Outputs written to predictions_for_future.csv and Comparison_of_Models.csv
 
 ## Key Findings and Limitations
 
-The variation 
+The code found that Ridge had the lowest test RMSE and highest R^2 score, so it was used as the prediction method.
+
+Excluding COVID seems to have resulted in the highest improvement, with the test RMSE being lowered by multiple hundred, with regularization using Ridge only improving by less than one hundred, with Lasso versus Ridge being a tiny difference. Therefore, either model can be used and almost no difference will be seen in the results. Additionally, if going purely off of test MAE, linear regression with all data actually had the best result. This is likely due to the fact that it did well, but had large errors on single values that were penalized more by RMSE.
+
+In terms of data patterns, weekends had much lower vehicle density than weekdays, which makes sense as school and work account for a high amount of traffic. The largest error in the model is on December 25 and January 1st, which are missed by the calendar prediction. This is due to the significance of those days being Christmas Day and New Year's, which is not accounted for in the data.
 
 This code does not include holidays or weather, which is probably the biggest limitation of the code. Future work could be done to include these. Additionally, steps are taken going through an entire month at a time, causing a jump in the data where regular traffic does not have this. The split of 80-20 is also used for all results, and attempting different train and test splits could result in different outcomes. The baseline also includes COVID data, which causes it to weaker than the baseline without COVID data. Finally, there are missing days in the dataset.
