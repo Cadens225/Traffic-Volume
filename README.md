@@ -58,7 +58,7 @@ Outputs written to predictions_for_future.csv and Comparison_of_Models.csv
 ## Key Findings and Limitations
 
 |Model|MSE|RMSE|MAE|R^2|
-|---|---|---|---|---|
+|-|-|-|-|-|
 |Baseline|62427494.696|7901.11|6650.75|0.1034|
 |Linear Regression|19945952.066|4466.089|2940.02|0.7135|
 |Ridge|17896071.733|4230.37|3022.11|0.743|
