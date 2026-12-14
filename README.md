@@ -47,6 +47,8 @@ To regenerate combined data (included in the repository so optional)
 python data_combine.py
 
 python -m streamlit run traffic_volume_comparison.py
+sometimes this causes issues on windows, can also use this:
+py -m streamlit run traffic_volume_comparison.py
 
 Streamlit will open in whatever browser is being used, where you can change the number of days to predict box to be any number from 1 - 180. It cannot be higher than that because the predictions become inaccurate due to straight-line prediction.
 
@@ -54,6 +56,13 @@ Combined data written to lake_bridge_combined.csv
 Outputs written to predictions_for_future.csv and Comparison_of_Models.csv
 
 ## Key Findings and Limitations
+
+|Model|MSE|RMSE|MAE|R^2|
+|Baseline|62427494.696|7901.11|6650.75|0.1034|
+|Linear Regression|19945952.066|4466.089|2940.02|0.7135|
+|Ridge|17896071.733|4230.37|3022.11|0.743|
+|Lasso|18372495.891|4286.31|3048.58|0.7361|
+|Linear Regression (Exclude COVID)|18276809.55|4275.138|3003.93|0.7375|
 
 The code found that Ridge had the lowest test RMSE and highest R^2 score, so it was used as the prediction method.
 
